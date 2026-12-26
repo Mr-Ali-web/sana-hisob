@@ -1,0 +1,249 @@
+<!doctype html>
+<html lang="uz">
+<head>
+  <meta charset="utf-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1">
+  <title>Sana hisob — sana kalkulyatori</title>
+  <style>
+    :root {
+      color-scheme: dark;
+      --bg: #0b1220;
+      --panel: #111c2f;
+      --field: #0b1220;
+      --border: #27364f;
+      --text: #e5edf8;
+      --muted: #93a4bd;
+      --accent: #38bdf8;
+      --accent-ink: #052033;
+      --danger: #fca5a5;
+    }
+    * { box-sizing: border-box; }
+    body {
+      margin: 0;
+      min-height: 100vh;
+      font-family: system-ui, -apple-system, "Segoe UI", sans-serif;
+      background: radial-gradient(circle at top, #12283f, var(--bg) 55%);
+      color: var(--text);
+      display: flex;
+      align-items: flex-start;
+      justify-content: center;
+      padding: 16px;
+    }
+    main {
+      width: 100%;
+      max-width: 860px;
+      background: rgba(17, 28, 47, 0.92);
+      border: 1px solid var(--border);
+      border-radius: 18px;
+      padding: 24px;
+      box-shadow: 0 24px 60px rgba(0, 0, 0, 0.4);
+    }
+    h1 { margin: 0 0 6px; font-size: 1.45rem; letter-spacing: -0.02em; }
+    p.sub { margin: 0 0 20px; color: var(--muted); font-size: 0.92rem; line-height: 1.5; }
+    section {
+      background: var(--field);
+      border: 1px solid var(--border);
+      border-radius: 14px;
+      padding: 16px;
+    }
+    section + section { margin-top: 14px; }
+    h2 { margin: 0 0 12px; font-size: 1.02rem; }
+    .fields {
+      display: grid;
+      grid-template-columns: repeat(2, minmax(0, 1fr));
+      gap: 10px;
+    }
+    label { display: block; margin-bottom: 6px; font-size: 0.82rem; color: #cbd5e1; font-weight: 600; }
+    input {
+      width: 100%;
+      min-width: 0;
+      padding: 10px 12px;
+      border-radius: 10px;
+      border: 1px solid var(--border);
+      background: var(--panel);
+      color: #f8fafc;
+      font: 500 0.95rem/1.3 system-ui, -apple-system, "Segoe UI", sans-serif;
+      outline: none;
+      color-scheme: dark;
+    }
+    input:focus { border-color: var(--accent); box-shadow: 0 0 0 3px rgba(56, 189, 248, 0.16); }
+    .actions { display: flex; flex-wrap: wrap; gap: 8px; margin-top: 12px; }
+    button {
+      cursor: pointer;
+      border: 0;
+      border-radius: 10px;
+      padding: 10px 14px;
+      font: inherit;
+      font-weight: 700;
+      background: var(--accent);
+      color: var(--accent-ink);
+    }
+    button.secondary { background: #263550; color: var(--text); font-weight: 600; padding: 8px 12px; font-size: 0.85rem; }
+    button:hover { filter: brightness(1.06); }
+    button:focus-visible { outline: 2px solid #f8fafc; outline-offset: 2px; }
+    .result {
+      display: block;
+      margin-top: 12px;
+      padding: 12px;
+      border-radius: 10px;
+      background: var(--panel);
+      border: 1px solid var(--border);
+      font-size: 1.02rem;
+      font-weight: 700;
+      overflow-wrap: anywhere;
+    }
+    .result small { display: block; margin-top: 4px; font-weight: 500; color: var(--muted); font-size: 0.84rem; }
+    .status { min-height: 1.4em; margin: 12px 0 0; color: var(--muted); font-size: 0.9rem; }
+    .status.error { color: var(--danger); }
+    @media (max-width: 640px) {
+      main { padding: 18px; }
+      .fields { grid-template-columns: 1fr; }
+    }
+  </style>
+</head>
+<body>
+  <main>
+    <h1>Sana hisob</h1>
+    <p class="sub">Ikki sana orasidagi kunlarni, kunga kun qo'shish yoki ayirishni va yoshni hisoblaydi. Sanalar UTC kalendari bo'yicha qo'shiladi. Hammasi brauzeringizda ishlaydi.</p>
+
+    <section>
+      <h2>Ikki sana orasidagi farq</h2>
+      <div class="fields">
+        <div>
+          <label for="sana1">Birinchi sana</label>
+          <input id="sana1" type="date" value="2026-12-24">
+        </div>
+        <div>
+          <label for="sana2">Ikkinchi sana</label>
+          <input id="sana2" type="date" value="2027-01-01">
+        </div>
+      </div>
+      <div class="actions">
+        <button id="farq-tugma" type="button">Farqni hisoblash</button>
+      </div>
+      <output id="farq-natija" class="result" for="sana1 sana2">—</output>
+    </section>
+
+    <section>
+      <h2>Kunga kun qo'shish yoki ayirish</h2>
+      <div class="fields">
+        <div>
+          <label for="sana3">Sana</label>
+          <input id="sana3" type="date" value="2026-12-24">
+        </div>
+        <div>
+          <label for="kunlar">Kunlar soni (manfiy bo'lishi mumkin)</label>
+          <input id="kunlar" type="number" value="10" step="1" inputmode="numeric">
+        </div>
+      </div>
+      <div class="actions">
+        <button id="qosh-tugma" type="button">Qo'shish</button>
+        <button id="bugun-tugma" type="button" class="secondary">Bugunga o'tkazish</button>
+      </div>
+      <output id="qosh-natija" class="result" for="sana3 kunlar">—</output>
+    </section>
+
+    <section>
+      <h2>Yosh hisoblash</h2>
+      <div class="fields">
+        <div>
+          <label for="tugilgan">Tug'ilgan sana</label>
+          <input id="tugilgan" type="date" value="2000-05-15">
+        </div>
+        <div>
+          <label for="sana4">Qaysi sanaga</label>
+          <input id="sana4" type="date" value="2026-12-24">
+        </div>
+      </div>
+      <div class="actions">
+        <button id="yosh-tugma" type="button">Yoshni hisoblash</button>
+      </div>
+      <output id="yosh-natija" class="result" for="tugilgan sana4">—</output>
+    </section>
+
+    <p id="holat" class="status" role="status" aria-live="polite"></p>
+  </main>
+
+  <script type="module">
+    import {
+      addDays, age, diff, formatDate, formatPeriod, formatUz, today, weekdayName,
+    } from './src/index.js';
+
+    const $ = (id) => document.getElementById(id);
+    const holatEl = $('holat');
+
+    function setStatus(text, isError = false) {
+      holatEl.textContent = text;
+      holatEl.classList.toggle('error', isError);
+    }
+
+    function setResult(el, main, detail = '') {
+      el.textContent = '';
+      el.append(main);
+      if (detail) {
+        const small = document.createElement('small');
+        small.textContent = detail;
+        el.append(small);
+      }
+    }
+
+    function showError(el, error) {
+      el.textContent = '—';
+      setStatus(error.message, true);
+    }
+
+    function hisoblaFarq(announce = true) {
+      try {
+        const d = diff($('sana1').value, $('sana2').value);
+        const detail = `${d.from} — ${d.to} · ${d.weeks} hafta ${d.remainderDays} kun · ${formatPeriod(d.period)}`;
+        setResult($('farq-natija'), `${d.days} kun`, detail);
+        if (announce) setStatus(`Farq hisoblandi: ${d.days} kun.`);
+        return d;
+      } catch (error) {
+        showError($('farq-natija'), error);
+        return null;
+      }
+    }
+
+    function hisoblaQosh(announce = true) {
+      try {
+        const raw = $('kunlar').value.trim();
+        if (!/^[+-]?\d+$/.test(raw)) throw new RangeError('Kunlar soni butun son bo\'lishi kerak');
+        const days = Number(raw);
+        const result = addDays($('sana3').value, days);
+        const sign = days >= 0 ? '+' : '';
+        setResult($('qosh-natija'), `${formatDate(result)} (${weekdayName(result)})`, `${formatUz(result)} · ${sign}${days} kun`);
+        if (announce) setStatus(`Yangi sana: ${formatDate(result)}.`);
+        return { result, days };
+      } catch (error) {
+        showError($('qosh-natija'), error);
+        return null;
+      }
+    }
+
+    function hisoblaYosh(announce = true) {
+      try {
+        const period = age($('tugilgan').value, $('sana4').value);
+        setResult($('yosh-natija'), formatPeriod(period), formatUz($('sana4').value));
+        if (announce) setStatus(`Yosh hisoblandi: ${formatPeriod(period)}.`);
+        return period;
+      } catch (error) {
+        showError($('yosh-natija'), error);
+        return null;
+      }
+    }
+
+    $('farq-tugma').addEventListener('click', () => hisoblaFarq());
+    $('qosh-tugma').addEventListener('click', () => hisoblaQosh());
+    $('yosh-tugma').addEventListener('click', () => hisoblaYosh());
+    $('bugun-tugma').addEventListener('click', () => {
+      $('sana3').value = formatDate(today());
+      hisoblaQosh();
+    });
+
+    hisoblaFarq(false);
+    hisoblaQosh(false);
+    hisoblaYosh(false);
+  </script>
+</body>
+</html>
